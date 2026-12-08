@@ -103,3 +103,12 @@ CREATE VIEW warnOverfull AS
     JOIN Registered r ON r.course = lc.code
     GROUP BY lc.code, lc.capacity
     HAVING COUNT(*) > lc.capacity;
+
+CREATE FUNCTION can_register() RETURNS TRIGGER AS $register_stamp$
+    BEGIN
+        RAISE EXCEPTION 'fuck';
+    END;
+    $register_stamp$ LANGUAGE plpgsql;
+
+CREATE TRIGGER can_register INSTEAD OF INSERT ON Registrations
+    FOR EACH ROW EXECUTE FUNCTION can_register();
