@@ -104,6 +104,9 @@ CREATE VIEW warnOverfull AS
     GROUP BY lc.code, lc.capacity
     HAVING COUNT(*) >= lc.capacity;
 
+CREATE VIEW prerequists AS
+    SELECT
+
 --TRIGGERS--
 
 CREATE FUNCTION register() RETURNS TRIGGER AS $register_stamp$
@@ -120,13 +123,16 @@ CREATE FUNCTION register() RETURNS TRIGGER AS $register_stamp$
             RAISE EXCEPTION 'Course is full';
             INSERT INTO waitinglist (student, course) VALUES (NEW.student, NEW.course); -- inserts student to waitinglist if course full
 
-        ELSE IF EXISTS(SELECT 'lussebulle' FROM )
+        ELSE IF EXISTS(SELECT 'lussebulle' FROM ) -- Need to implement requires as a view
+            RAISE EXCEPTION 'EJ behörig'
 
+        ELSE IF EXISTS()     
 
-        ELSE IF EXISTS()                                                         
+        ELSE()
+            INSERT INTO Registered (student, course) VALUES (NEW.student, NEW.course); --If non of above, register student to course                                      
         END IF;
 
-        -- INSERT INTO
+        
         
     END;
     $register_stamp$ LANGUAGE plpgsql;
@@ -140,7 +146,7 @@ CREATE TRIGGER register
 CREATE FUNCTION unregister() RETURNS TRIGGER AS $unregister_stamp$ 
     BEGIN
 
-    ...
+    -- IF unregistered it has to update other tables
     END;
     $unregister_stamp$ LANGUAGE plpqsql;
 

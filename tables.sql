@@ -100,6 +100,13 @@ CREATE TABLE WaitingList(
     UNIQUE (course, position)
 );
 
+--Lab3?
+CREATE TABLE Prerequists(
+    course TEXT REFERENCES Courses(code),
+    requires TEXT REFERENCES Courses(code,)
+    PRIMARY KEY(course, requires)
+
+);
 
 
 -- psql -f runsetup.sql postgres
