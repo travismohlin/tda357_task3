@@ -54,5 +54,5 @@ SELECT student, course, credits FROM RecommendedCourses ORDER BY (student, cours
 
 -- Life-hack: When working on a new view you can write it as a query here (without creating a view) and when it works just add CREATE VIEW and put it in views.sql
 INSERT INTO Registrations VALUES ('1111111111','CCC333');
-INSERT INTO Registrations VALUES ('2222222222','CCC333');
+INSERT INTO Registrations VALUES ('1111111111','CCC333');
 INSERT INTO Registrations VALUES ('3333333333','CCC333');

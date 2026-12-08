@@ -102,13 +102,50 @@ CREATE VIEW warnOverfull AS
     FROM LimitedCourses lc
     JOIN Registered r ON r.course = lc.code
     GROUP BY lc.code, lc.capacity
-    HAVING COUNT(*) > lc.capacity;
+    HAVING COUNT(*) >= lc.capacity;
 
-CREATE FUNCTION can_register() RETURNS TRIGGER AS $register_stamp$
+--TRIGGERS--
+
+CREATE FUNCTION register() RETURNS TRIGGER AS $register_stamp$
     BEGIN
-        RAISE EXCEPTION 'fuck';
+        --Gives True if return 1, else raise exeption.
+        --Checks if new inserted already in table and then returns what in select if found. As long as return-> true
+        IF EXISTS(SELECT 1 FROM Registered WHERE student = NEW.student) THEN 
+            RAISE EXCEPTION 'Already registered';                          
+            
+        ELSE IF EXISTS(SELECT 'Cheese' FROM waitinglist WHERE student = NEW.student) THEN
+            RAISE EXCEPTION 'Already in waitinglist';
+
+        ELSE IF EXISTS(SELECT 1 FROM warnOverfull WHERE course = NEW.course) --checks i course in warnOverfull.
+            RAISE EXCEPTION 'Course is full';
+            INSERT INTO waitinglist (student, course) VALUES (NEW.student, NEW.course); -- inserts student to waitinglist if course full
+
+        ELSE IF EXISTS(SELECT 'lussebulle' FROM )
+
+
+        ELSE IF EXISTS()                                                         
+        END IF;
+
+        -- INSERT INTO
+        
     END;
     $register_stamp$ LANGUAGE plpgsql;
 
-CREATE TRIGGER can_register INSTEAD OF INSERT ON Registrations
-    FOR EACH ROW EXECUTE FUNCTION can_register();
+CREATE TRIGGER register
+    INSTEAD OF INSERT ON Registrations -- Since a view and not table
+    FOR EACH ROW
+    EXECUTE FUNCTION register();
+
+
+CREATE FUNCTION unregister() RETURNS TRIGGER AS $unregister_stamp$ 
+    BEGIN
+
+    ...
+    END;
+    $unregister_stamp$ LANGUAGE plpqsql;
+
+
+CREATE TRIGGER unregister
+    INSTEAD OF INSERT ON Registrations -- Since a view and not table
+    FOR EACH ROW
+    EXECUTE FUNCTION unregister();
