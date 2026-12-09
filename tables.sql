@@ -101,9 +101,9 @@ CREATE TABLE WaitingList(
 );
 
 --Lab3?
-CREATE TABLE Prerequists(
+CREATE TABLE Prerequisites(
     course TEXT REFERENCES Courses(code),
-    requires TEXT REFERENCES Courses(code,)
+    requires TEXT REFERENCES Courses(code),
     PRIMARY KEY(course, requires)
 
 );

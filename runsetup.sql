@@ -53,6 +53,22 @@ SELECT student, course, credits FROM RecommendedCourses ORDER BY (student, cours
 
 
 -- Life-hack: When working on a new view you can write it as a query here (without creating a view) and when it works just add CREATE VIEW and put it in views.sql
-INSERT INTO Registrations VALUES ('1111111111','CCC333');
-INSERT INTO Registrations VALUES ('1111111111','CCC333');
-INSERT INTO Registrations VALUES ('3333333333','CCC333');
+INSERT INTO Taken (student, course, grade) VALUES
+    ('4444444444', 'CCC111', '5'),
+    ('5555555555', 'CCC111', '5'),
+    ('5555555555', 'CCC222', '4'),
+    ('2222222222', 'CCC111', 'U'),
+    ('2222222222', 'CCC222', 'U'),
+    ('2222222222', 'CCC444', 'U'),
+    ('3333333333', 'CCC111', 'U'),
+    ('6666666666', 'CCC111', '3')
+ON CONFLICT (student, course) DO UPDATE SET grade = EXCLUDED.grade;
+
+INSERT INTO Prerequisites (course, requires) VALUES
+    ('CCC444', 'CCC111'),
+    ('CCC444', 'CCC222')
+ON CONFLICT DO NOTHING;
+
+-- This student passed CCC111 but is missing CCC222.
+INSERT INTO Registrations (student, course)
+VALUES ('6666666666', 'CCC444')

@@ -104,8 +104,7 @@ CREATE VIEW warnOverfull AS
     GROUP BY lc.code, lc.capacity
     HAVING COUNT(*) >= lc.capacity;
 
-CREATE VIEW prerequists AS
-    SELECT
+
 
 --TRIGGERS--
 
@@ -113,27 +112,24 @@ CREATE FUNCTION register() RETURNS TRIGGER AS $register_stamp$
     BEGIN
         --Gives True if return 1, else raise exeption.
         --Checks if new inserted already in table and then returns what in select if found. As long as return-> true
-        IF EXISTS(SELECT 1 FROM Registered WHERE student = NEW.student) THEN 
-            RAISE EXCEPTION 'Already registered';                          
+        IF EXISTS(SELECT 1 FROM Registered WHERE student = NEW.student AND course = NEW.course) THEN 
+            RAISE EXCEPTION 'Already registered';     
             
-        ELSE IF EXISTS(SELECT 'Cheese' FROM waitinglist WHERE student = NEW.student) THEN
+        ELSEIF EXISTS(SELECT 1 FROM Prerequisites r WHERE r.course = NEW.course AND NOT EXISTS 
+                    (SELECT 1 FROM PassedCourses p WHERE p.student = NEW.student AND p.course = r.requires)) THEN -- Need to implement requires as a view
+                    RAISE EXCEPTION 'EJ behörig';   
+        
+        ELSEIF EXISTS(SELECT 1 FROM PassedCourses WHERE student = NEW.student AND course = NEW.course) THEN
+            RAISE EXCEPTION 'Already passed';
+
+        ELSEIF EXISTS(SELECT 1 FROM waitinglist WHERE student = NEW.student AND course = NEW.course) THEN
             RAISE EXCEPTION 'Already in waitinglist';
 
-        ELSE IF EXISTS(SELECT 1 FROM warnOverfull WHERE course = NEW.course) --checks i course in warnOverfull.
-            RAISE EXCEPTION 'Course is full';
+        ELSEIF EXISTS(SELECT 1 FROM warnOverfull WHERE course = NEW.course) THEN --checks i course in warnOverfull.
             INSERT INTO waitinglist (student, course) VALUES (NEW.student, NEW.course); -- inserts student to waitinglist if course full
-
-        ELSE IF EXISTS(SELECT 'lussebulle' FROM ) -- Need to implement requires as a view
-            RAISE EXCEPTION 'EJ behörig'
-
-        ELSE IF EXISTS()     
-
-        ELSE()
-            INSERT INTO Registered (student, course) VALUES (NEW.student, NEW.course); --If non of above, register student to course                                      
+            RAISE NOTICE 'Course is full';
         END IF;
-
-        
-        
+     RETURN NEW;
     END;
     $register_stamp$ LANGUAGE plpgsql;
 
@@ -144,14 +140,18 @@ CREATE TRIGGER register
 
 
 CREATE FUNCTION unregister() RETURNS TRIGGER AS $unregister_stamp$ 
+    DECLARE
     BEGIN
 
+    IF 
     -- IF unregistered it has to update other tables
+
+    RETURN OLD;
     END;
-    $unregister_stamp$ LANGUAGE plpqsql;
+    $unregister_stamp$ LANGUAGE plpgsql;
 
 
 CREATE TRIGGER unregister
-    INSTEAD OF INSERT ON Registrations -- Since a view and not table
+    INSTEAD OF DELETE ON Registrations -- Since a view and not table
     FOR EACH ROW
     EXECUTE FUNCTION unregister();
