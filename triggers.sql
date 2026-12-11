@@ -37,18 +37,23 @@ CREATE TRIGGER register
 
 
 CREATE FUNCTION unregister() RETURNS TRIGGER AS $unregister_stamp$ 
-    DECLARE
+    DECLARE cpos INT;
     BEGIN
 
+    IF OLD.status = 'registered' THEN
+        DELETE FROM Registered WHERE student = OLD.student AND course = OLD.course;
+    
+    ELSEIF OLD.status = 'waiting' THEN
+        SELECT position FROM WaitingList WHERE student = OLD.student AND course = OLD.course INTO cpos; -- isnerts postion for stundent in variable
+        DELETE FROM WaitingList WHERE student = OLD.student AND course = OLD.course
+        FOR EACH ROW ON WaitingList WHERE course = OLD.course
+        IF position > cpos THEN
+        psotion + 1
 
-    --WaitingList should remove and move all other one step
-    IF WaitingList
-    -- IF unregistered it has to update other tables
 
-    --Registered should remove student from that course
-    IF EXISTS(SELECT 1 FROM Registered WHERE student = OLD.student) THEN
-        DELETE student;
-        
+
+
+    END IF;
     RETURN OLD;
     END;
     $unregister_stamp$ LANGUAGE plpgsql;
