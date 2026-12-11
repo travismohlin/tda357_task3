@@ -44,11 +44,14 @@ CREATE FUNCTION unregister() RETURNS TRIGGER AS $unregister_stamp$
         DELETE FROM Registered WHERE student = OLD.student AND course = OLD.course;
     
     ELSEIF OLD.status = 'waiting' THEN
-        SELECT position FROM WaitingList WHERE student = OLD.student AND course = OLD.course INTO cpos; -- isnerts postion for stundent in variable
-        DELETE FROM WaitingList WHERE student = OLD.student AND course = OLD.course
-        FOR EACH ROW ON WaitingList WHERE course = OLD.course
-        IF position > cpos THEN
-        psotion + 1
+        SELECT position INTO cpos FROM WaitingList WHERE student = OLD.student AND course = OLD.course; -- isnerts postion for stundent in variable
+       
+        DELETE FROM WaitingList WHERE student = OLD.student AND course = OLD.course;
+        
+        UPDATE WaitingList 
+        SET position = position - 1
+        WHERE coure = OLD.course
+            AND position > cpos; 
 
 
 
