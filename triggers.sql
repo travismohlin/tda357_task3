@@ -14,12 +14,17 @@ CREATE FUNCTION register() RETURNS TRIGGER AS $register_stamp$
         ELSEIF EXISTS(SELECT 1 FROM PassedCourses WHERE student = NEW.student AND course = NEW.course) THEN
             RAISE EXCEPTION 'Already passed';
 
-        ELSEIF EXISTS(SELECT 1 FROM waitinglist WHERE student = NEW.student AND course = NEW.course) THEN
+        ELSEIF EXISTS(SELECT 1 FROM WaitingList WHERE student = NEW.student AND course = NEW.course) THEN
             RAISE EXCEPTION 'Already in waitinglist';
 
         ELSEIF EXISTS(SELECT 1 FROM warnOverfull WHERE course = NEW.course) THEN --checks i course in warnOverfull.
-            INSERT INTO waitinglist (student, course) VALUES (NEW.student, NEW.course); -- inserts student to waitinglist if course full
+            INSERT INTO WaitingList (student, course, position) 
+            SELECT NEW.student, NEW.course, COALESCE(MAX(position),0)+1 -- Gets position for course and adds with one, the other values are NEW inputs
+            FROM WaitingList WHERE course = NEW.course;
             RAISE NOTICE 'Course is full';
+        ELSE 
+            INSERT INTO registered (student, course) VALUES (NEW.student, NEW.course);
+                                                                                              --Makes sure that the position is set to one after the greatest already there
         END IF;
      RETURN NEW;
     END;
@@ -35,9 +40,15 @@ CREATE FUNCTION unregister() RETURNS TRIGGER AS $unregister_stamp$
     DECLARE
     BEGIN
 
+
+    --WaitingList should remove and move all other one step
     IF WaitingList
     -- IF unregistered it has to update other tables
 
+    --Registered should remove student from that course
+    IF EXISTS(SELECT 1 FROM Registered WHERE student = OLD.student) THEN
+        DELETE student;
+        
     RETURN OLD;
     END;
     $unregister_stamp$ LANGUAGE plpgsql;
